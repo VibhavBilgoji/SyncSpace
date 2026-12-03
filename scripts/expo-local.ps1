@@ -11,7 +11,9 @@
 param(
     [switch]$Prepare,
     [switch]$Check,
-    [switch]$KeepLiveAwake
+    [switch]$KeepLiveAwake,
+    # Only if port 3000 cannot be freed: the web app on another port (use that port in the browser).
+    [int]$WebPort = 3000
 )
 
 $ErrorActionPreference = "Stop"
@@ -113,7 +115,7 @@ if (-not (Test-Path $secrets)) {
 }
 
 Assert-Free 8080
-Assert-Free 3000
+Assert-Free $WebPort
 
 $database = if ($Check) { "syncspace_expo_check" } else { "syncspace_expo_local" }
 $env:PORT = "8080"
@@ -121,7 +123,8 @@ $env:MONGODB_URI = "mongodb://localhost:27017"
 $env:MONGODB_DB = $database
 $env:JWT_SECRET = Read-Setting $secrets "JWT_SECRET"
 $env:TICKET_SECRET = Read-Setting $secrets "TICKET_SECRET"
-$env:ALLOWED_ORIGINS = "http://localhost:3000"
+$web = "http://localhost:$WebPort"
+$env:ALLOWED_ORIGINS = $web
 $env:COOKIE_SECURE = "false"
 $env:SNAPSHOT_INTERVAL_SECS = "2"
 $env:RUST_LOG = "warn"
@@ -143,23 +146,23 @@ try {
     }
     Remove-Item Env:SEED_PASSWORD
 
-    Write-Host "Starting the web app on http://localhost:3000"
+    Write-Host "Starting the web app on $web"
     Set-WebEnvironment
     $started += Start-Process -FilePath "node" -PassThru -WindowStyle Hidden `
-        -ArgumentList "`"$next`"", "start", "-p", "3000" -WorkingDirectory (Join-Path $root "apps\web") `
+        -ArgumentList "`"$next`"", "start", "-p", "$WebPort" -WorkingDirectory (Join-Path $root "apps\web") `
         -RedirectStandardOutput "$state\web.log" -RedirectStandardError "$state\web.err.log"
-    Wait-Url "http://localhost:3000/login" "The web app"
+    Wait-Url "$web/login" "The web app"
 
     if ($Check) {
         Write-Host "Running the smoke test against the local stack"
-        $env:LIVE_URL = "http://localhost:3000"
+        $env:LIVE_URL = $web
         $env:DEMO_PASSWORD = $password
         pnpm --dir e2e exec playwright test -c live.config.ts
         $result = $LASTEXITCODE
         Remove-Item Env:DEMO_PASSWORD, Env:LIVE_URL
     } else {
         Write-Host ""
-        Write-Host "SyncSpace is running: http://localhost:3000"
+        Write-Host "SyncSpace is running: $web"
         Write-Host "Accounts: vibhav@syncspace.demo (Admin), sparsh@syncspace.demo (Editor),"
         Write-Host "suyash@syncspace.demo (Viewer). Password: DEMO_PASSWORD in .env.production.local."
         Write-Host "Keep this window open. Ctrl+C stops everything."
