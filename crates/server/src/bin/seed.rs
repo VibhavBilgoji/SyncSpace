@@ -113,6 +113,13 @@ async fn main() -> ExitCode {
             }
             ExitCode::SUCCESS
         }
+        // Running it again is not a failure: the workspace is there and nothing was touched.
+        Err(SeedError::WorkspaceExists(slug)) => {
+            println!(
+                "The workspace \"{slug}\" already exists in database \"{database_name}\"; nothing was changed."
+            );
+            ExitCode::SUCCESS
+        }
         Err(error) => {
             eprintln!("The seed did not run: {error}");
             ExitCode::FAILURE
