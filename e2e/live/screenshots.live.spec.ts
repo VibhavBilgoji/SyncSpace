@@ -54,7 +54,7 @@ test("README screenshots", async ({ browser }) => {
   await admin.page.locator('a[href*="/boards/"]').filter({ hasText: "Sprint 12" }).first().click();
   await admin.page.getByRole("heading", { name: "Sprint 12" }).waitFor();
   await admin.page.setViewportSize({ width: 1700, height: 900 });
-  await admin.page.getByText(/Connected/).waitFor();
+  await admin.page.getByText("Connected (WebSocket)").first().waitFor();
   await admin.page.waitForTimeout(800);
   await shot(admin.page, "03-kanban-board.png");
   await admin.page.setViewportSize({ width: 1440, height: 900 });
