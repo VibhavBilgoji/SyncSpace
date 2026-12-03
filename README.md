@@ -8,14 +8,14 @@ A DBMS mini project by **Vibhav Bilgoji (24B-CO-076)**, **Sparsh Pai Bir (24B-CO
 |---|---|
 | **Live app** | https://syncspace-amber.vercel.app |
 | **Live API** | https://syncspace-api-latest.onrender.com (`/healthz`) |
-| **Demo script** | [`docs/DEMO.md`](docs/DEMO.md) |
+| **Demo script** | [`docs/EXPO.md`](docs/EXPO.md) (3 minutes), [`docs/DEMO.md`](docs/DEMO.md) (7 minutes) |
 | **Status and what is not built** | top of [`docs/PROGRESS.md`](docs/PROGRESS.md) |
 
 The API runs on Render's free tier, which sleeps after 15 minutes without traffic: the first request after a pause takes about a minute.
 
 ## Screenshots
 
-The live site, with the seeded demo data (workspace "Engineering Team").
+The live site, with the seeded demo data (workspace "SyncSpace Expo").
 
 | | |
 |---|---|

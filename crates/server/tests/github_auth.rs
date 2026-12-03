@@ -778,11 +778,9 @@ async fn when_github_misbehaves_the_person_is_sent_back_with_a_code_and_nothing_
 async fn github_being_down_does_not_hang_the_callback() {
     let github = FakeGithub::start(octocat(json!([]))).await;
     let app = app_with(&github).await;
-    // Nothing listens on the port any more.
-    let dead = {
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        format!("http://{}", listener.local_addr().unwrap())
-    };
+    // Port 1 is privileged and unused: the connection is refused. (A port that was bound and
+    // released can be handed to another test's fake GitHub, which then answers.)
+    let dead = "http://127.0.0.1:1".to_string();
     let app_down = TestApp::spawn(
         AppOptions {
             github: Some(dead),
