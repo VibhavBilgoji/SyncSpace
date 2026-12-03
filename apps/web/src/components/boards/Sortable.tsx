@@ -45,7 +45,7 @@ export function SortableTaskCard(props: TaskCardProps) {
             {...attributes}
             onKeyDown={listeners?.onKeyDown as KeyboardEventHandler<HTMLButtonElement> | undefined}
             aria-label={`Drag ${props.task.title}`}
-            className="mt-0.5 cursor-grab rounded-control px-1 text-ui-sm text-text-faint hover:bg-hover hover:text-text active:cursor-grabbing"
+            className="mt-0.5 cursor-grab rounded-control px-1 text-ui-sm text-text-muted hover:bg-hover hover:text-text active:cursor-grabbing"
           >
             <span aria-hidden="true">⠿</span>
           </button>

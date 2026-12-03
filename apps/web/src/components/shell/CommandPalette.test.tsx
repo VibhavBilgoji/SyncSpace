@@ -54,6 +54,7 @@ async function openShell(role: "ADMIN" | "EDITOR" | "VIEWER" = "ADMIN") {
   vi.spyOn(api.workspaces, "list").mockResolvedValue([workspaceSummary({ role })]);
   vi.spyOn(api.documents, "list").mockResolvedValue(docs);
   vi.spyOn(api.boards, "list").mockResolvedValue(boards);
+  vi.spyOn(api.auth, "providers").mockResolvedValue({ github: true });
   renderWithSession(
     <WorkspaceShell title="Documents">
       <p>page content</p>

@@ -23,9 +23,9 @@ export function Banner({
   return (
     <div
       role={tone === "danger" ? "alert" : "status"}
-      className={cn("flex items-center gap-3 rounded-card border px-4 py-3", tones[tone])}
+      className={cn("flex flex-wrap items-center gap-3 rounded-card border px-4 py-3", tones[tone])}
     >
-      <div className="min-w-0 flex-1 text-ui-sm text-text">
+      <div className={cn("min-w-0 flex-1 text-ui-sm text-text", action ? "basis-64" : "")}>
         {title && <strong className="mr-2 text-ui-base">{title}</strong>}
         {children}
       </div>

@@ -100,7 +100,7 @@ export function RemoteCursors({
             }}
           />
           <span
-            className="absolute -translate-y-full rounded-sm px-1.5 py-px text-micro font-semibold whitespace-nowrap text-canvas"
+            className="absolute -translate-y-full rounded-sm px-2 py-px text-ui-sm font-semibold whitespace-nowrap text-canvas"
             style={{ left: p.caret.left - 1, top: p.caret.top, background: p.color }}
           >
             {p.name}

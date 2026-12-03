@@ -438,3 +438,58 @@ fn slugs_follow_the_workspace_rules() {
     }
     assert_eq!(Role::Admin.as_str(), "ADMIN");
 }
+
+#[tokio::test]
+async fn running_the_seed_program_twice_succeeds_and_changes_nothing() {
+    use mongodb::bson::{Document, doc};
+    let test_db = common::TestDb::named(&common::TestDb::unique_name()).await;
+    let run = || {
+        std::process::Command::new(env!("CARGO_BIN_EXE_seed"))
+            .args(["--workspace", "SyncSpace Expo"])
+            .env("MONGODB_URI", common::mongodb_uri())
+            .env("MONGODB_DB", &test_db.name)
+            .env("SEED_PASSWORD", "a long enough passphrase")
+            .output()
+            .unwrap()
+    };
+    let counts = || async {
+        let mut all = Vec::new();
+        for name in [
+            "users",
+            "workspaces",
+            "documents",
+            "document_versions",
+            "boards",
+            "tasks",
+            "audit_logs",
+        ] {
+            all.push(
+                test_db
+                    .db
+                    .collection::<Document>(name)
+                    .count_documents(doc! {})
+                    .await
+                    .unwrap(),
+            );
+        }
+        all
+    };
+    let first = run();
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let after_first = counts().await;
+    assert_eq!(&after_first[..2], &[3, 1], "three people, one workspace");
+
+    let second = run();
+    assert!(
+        second.status.success(),
+        "{}",
+        String::from_utf8_lossy(&second.stderr)
+    );
+    assert!(String::from_utf8_lossy(&second.stdout).contains("nothing was changed"));
+    assert_eq!(counts().await, after_first);
+    assert!(!String::from_utf8_lossy(&first.stdout).contains("a long enough passphrase"));
+}

@@ -16,8 +16,8 @@ async function enter(browser: Browser, email: string) {
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/w(\/|$)/);
-  await page.getByRole("link", { name: /Engineering Team/ }).first().click();
-  await page.waitForURL(/\/w\/engineering-team\/docs/);
+  await page.getByRole("link", { name: /SyncSpace Expo/ }).first().click();
+  await page.waitForURL(/\/w\/syncspace-expo\/docs/);
   return { context, page };
 }
 const shot = (page: Page, name: string) => page.screenshot({ path: resolve(OUT, name) });
@@ -32,6 +32,16 @@ test("README screenshots", async ({ browser }) => {
     await s.page.getByRole("link", { name: /Product Requirements/ }).first().click();
   }
   for (const s of [admin, editor]) await s.page.getByText(/Active Sockets: [2-9]/).waitFor();
+  // The editor selects some words, so the other person's cursor and name are in the picture.
+  const paragraph = editor.page.getByLabel("paragraph block").first();
+  await paragraph.click();
+  await editor.page.keyboard.press("Control+Home");
+  await editor.page.getByLabel("paragraph block").first().click();
+  await editor.page.keyboard.press("Home");
+  await editor.page.keyboard.down("Shift");
+  for (let i = 0; i < 26; i += 1) await editor.page.keyboard.press("ArrowRight");
+  await editor.page.keyboard.up("Shift");
+  await admin.page.locator("[data-remote-cursor]").first().waitFor({ state: "attached" });
   await admin.page.waitForTimeout(1500);
   await shot(admin.page, "01-live-editing.png");
 

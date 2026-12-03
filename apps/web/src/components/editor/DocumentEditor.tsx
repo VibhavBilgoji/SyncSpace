@@ -17,6 +17,8 @@ interface Props {
   /** An archived version shown read-only instead of the live blocks (frame 20). */
   preview?: { version: VersionSummary; blocks: Block[] } | null;
   onLeavePreview?: () => void;
+  /** The revision stored when the page loaded, shown until the server reports a newer one. */
+  storedRevision?: number;
 }
 
 const ignoreCursor = () => {};
@@ -35,6 +37,7 @@ export function DocumentEditor({
   session,
   preview = null,
   onLeavePreview,
+  storedRevision = 0,
 }: Props) {
   const viewer = role === "VIEWER";
   // Previewing an archive suspends live editing for everyone, viewers included.
@@ -106,7 +109,7 @@ export function DocumentEditor({
         <p className="mt-2 font-mono text-mono-code text-text-muted">
           {preview
             ? `Version ${preview.version.version_number} · ${preview.version.change_type} · ${formatWhen(preview.version.created_at)}`
-            : `Revision: rev_${session.saved?.revision ?? 0} · ${saveLabel(session)} · Active Sockets: ${session.activeSockets}`}
+            : `Revision: rev_${session.saved?.revision ?? storedRevision} · ${saveLabel(session)} · Active Sockets: ${session.activeSockets}`}
         </p>
       </header>
 

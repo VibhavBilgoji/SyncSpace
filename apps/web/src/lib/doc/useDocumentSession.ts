@@ -207,6 +207,8 @@ export function useDocumentSession(docId: string): DocumentSession {
         if (cancelled) return;
         // An expired session cannot get a ticket: retrying would only repeat the 401.
         if (error instanceof ApiError && error.status === 401) setStatus("unauthorized");
+        // The document does not exist (or is not this person's to see): nothing to wait for.
+        else if (error instanceof ApiError && error.status === 404) setStatus("gone");
         else scheduleRetry();
         return;
       }

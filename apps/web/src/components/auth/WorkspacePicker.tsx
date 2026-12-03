@@ -17,6 +17,8 @@ export const roleTone = {
 } as const satisfies Record<Role, "success" | "indigo" | "muted">;
 
 /** Frame 05. A user with no workspace is sent to onboarding. */
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
 export function WorkspacePicker() {
   return (
     <RequireAuth>
@@ -99,7 +101,8 @@ function PickerInner() {
                   <Badge tone={roleTone[w.role]}>{w.role}</Badge>
                 </div>
                 <p className="text-ui-sm text-text-muted">
-                  {w.member_count} members · {w.document_count} documents · {w.board_count} boards
+                  {count(w.member_count, "member")} · {count(w.document_count, "document")} ·{" "}
+                  {count(w.board_count, "board")}
                 </p>
               </Link>
             </li>

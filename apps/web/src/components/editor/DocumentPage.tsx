@@ -16,7 +16,9 @@ import { DocumentEditor } from "./DocumentEditor";
 import { ShareDialog } from "./ShareDialog";
 
 type Meta =
-  { status: "loading" } | { status: "missing" } | { status: "ready"; title: string; icon: string };
+  | { status: "loading" }
+  | { status: "missing" }
+  | { status: "ready"; title: string; icon: string; revision: number };
 
 /**
  * The route `/w/[slug]/docs/[docId]`: title and icon over REST, the blocks over the socket. The
@@ -39,7 +41,11 @@ export function DocumentPage() {
     let cancelled = false;
     api.documents
       .get(docId)
-      .then((d) => !cancelled && setMeta({ status: "ready", title: d.title, icon: d.icon }))
+      .then(
+        (d) =>
+          !cancelled &&
+          setMeta({ status: "ready", title: d.title, icon: d.icon, revision: d.revision }),
+      )
       .catch(() => !cancelled && setMeta({ status: "missing" }));
     return () => {
       cancelled = true;
@@ -95,6 +101,7 @@ export function DocumentPage() {
           icon={meta.status === "ready" ? meta.icon : ""}
           role={workspace.role}
           session={session}
+          storedRevision={meta.status === "ready" ? meta.revision : 0}
           preview={showPanel ? preview : null}
           onLeavePreview={() => setPreview(null)}
         />

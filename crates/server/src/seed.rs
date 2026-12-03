@@ -188,7 +188,7 @@ fn documents_spec() -> Vec<DocSpec> {
                 ),
                 with(
                     Callout,
-                    "Risk: the free Render instance sleeps after 15 minutes, so open the app before the demo.",
+                    "Demo day: two windows side by side, one editor and one viewer, to show live co-editing.",
                     r#"{"tone":"warning"}"#,
                 ),
                 block(Heading2, "Retro"),

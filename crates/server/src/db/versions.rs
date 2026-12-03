@@ -90,7 +90,10 @@ pub async fn insert_next(
     retention: u32,
 ) -> Result<VersionRecord, VersionError> {
     // The number is claimed first, atomically. A crash after this leaves a gap in the numbers,
-    // never a duplicate; the history only needs numbers to be unique and increasing.
+    // never a duplicate; the history only needs numbers to be unique and increasing. The same
+    // write records when the document last got a version (`$max`: two saves at once cannot move
+    // it backwards).
+    let created_at = DateTime::now();
     let options = FindOneAndUpdateOptions::builder()
         .return_document(ReturnDocument::Before)
         .projection(doc! { "next_version": 1 })
@@ -99,7 +102,10 @@ pub async fn insert_next(
         .collection::<Document>(documents::COLLECTION)
         .find_one_and_update(
             doc! { "_id": new.document_id },
-            doc! { "$inc": { "next_version": 1_i32 } },
+            doc! {
+                "$inc": { "next_version": 1_i32 },
+                "$max": { "last_version_at": created_at },
+            },
         )
         .with_options(options)
         .await?
@@ -118,7 +124,7 @@ pub async fn insert_next(
         label: new.label,
         restored_from: new.restored_from,
         created_by: new.created_by,
-        created_at: DateTime::now(),
+        created_at,
         crdt_snapshot: Some(Binary {
             subtype: BinarySubtype::Generic,
             bytes: compressed,
@@ -245,4 +251,67 @@ mod tests {
         assert!(bomb.len() < 1_000);
         assert!(decompress(&bomb).is_err(), "must not expand past the cap");
     }
+}
+
+/// What [`backfill_last_version_at`] found and did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Backfill {
+    /// All documents.
+    pub documents: u64,
+    /// Documents that have at least one version.
+    pub with_versions: u64,
+    /// Documents whose `last_version_at` was missing or older than their newest version.
+    pub stale: u64,
+    /// Documents written (0 in a dry run).
+    pub updated: u64,
+}
+
+/// One-off repair of `documents.last_version_at` for versions saved before the server wrote it:
+/// sets it to the newest `created_at` of the document's versions. It reads `document_versions`
+/// and writes only that one field of `documents`; with `apply` false it writes nothing. Running
+/// it again changes nothing.
+pub async fn backfill_last_version_at(
+    db: &Database,
+    apply: bool,
+) -> Result<Backfill, mongodb::error::Error> {
+    let documents = db.collection::<Document>(documents::COLLECTION);
+    let mut report = Backfill {
+        documents: documents.count_documents(doc! {}).await?,
+        ..Backfill::default()
+    };
+    let newest: Vec<Document> = db
+        .collection::<Document>(COLLECTION)
+        .aggregate([
+            doc! { "$group": { "_id": "$document_id", "newest": { "$max": "$created_at" } } },
+        ])
+        .await?
+        .try_collect()
+        .await?;
+    for row in newest {
+        let (Ok(id), Ok(when)) = (row.get_object_id("_id"), row.get_datetime("newest")) else {
+            continue;
+        };
+        let stale = doc! {
+            "_id": id,
+            "$or": [
+                { "last_version_at": null },
+                { "last_version_at": { "$lt": *when } },
+            ],
+        };
+        if documents.count_documents(doc! { "_id": id }).await? == 0 {
+            continue;
+        }
+        report.with_versions += 1;
+        if documents.count_documents(stale.clone()).await? == 0 {
+            continue;
+        }
+        report.stale += 1;
+        if apply {
+            let result = documents
+                .update_one(stale, doc! { "$max": { "last_version_at": *when } })
+                .await?;
+            report.updated += result.modified_count;
+        }
+    }
+    Ok(report)
 }

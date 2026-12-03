@@ -205,7 +205,7 @@ function Linked({ login }: { login: string }) {
                   {repo.description && (
                     <p className="mt-1 text-ui-sm text-text-muted">{repo.description}</p>
                   )}
-                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui-sm text-text-faint">
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui-sm text-text-muted">
                     {repo.language && <span>{repo.language}</span>}
                     <span aria-label={`${repo.stars} stars`}>★ {repo.stars}</span>
                     <span aria-label={`${repo.forks} forks`}>⑂ {repo.forks}</span>

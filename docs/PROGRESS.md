@@ -1,5 +1,10 @@
 # Progress log
 
+## Expo polish (Thursday 3 December 2026, branch `expo-polish`)
+
+From a screenshot audit at 1920x1080, 1366x768 and 960x1080. Fixed: narrow layout (sidebar drawer, five columns fit, blocks regrow when the column changes width, banner actions wrap); wake-up notice with progress and GET retries; viewer no longer shows `rev_0`; connection pill only where a socket exists; a missing document stops retrying; GitHub entries only when configured; role badge; muted instead of faint text for information; larger cursor names; member role labels hidden visually; "1 board". Server: `documents.last_version_at` is now written with each version (it was always null), with `backfill_last_version_at` (dry run by default) for old documents; seeding twice succeeds and changes nothing.
+Known and left: the viewer's Audit Trail URL still sends the request it is refused; the GitHub-hosted keep-alive fires only a few times a day (use `scripts/expo-local.ps1 -KeepLiveAwake` during the demo).
+
 ## Submission status (Friday 20 November 2026)
 
 - **Live:** web https://syncspace-amber.vercel.app, API https://syncspace-api-latest.onrender.com (`/healthz` says ok with MongoDB ok), database MongoDB Atlas. Tagged `v1.0`.

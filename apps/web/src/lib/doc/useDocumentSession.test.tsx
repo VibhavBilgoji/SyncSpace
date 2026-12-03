@@ -187,6 +187,15 @@ describe("the document socket", () => {
     expect(FakeSocket.instances).toHaveLength(1);
   });
 
+  it("gives up when the ticket says there is no such document", async () => {
+    wsTicket.mockReset();
+    wsTicket.mockRejectedValue(new ApiError(404, "NOT_FOUND", "not found"));
+    const { result } = start();
+    await settle(60_000);
+    expect(result.current.status).toBe("gone");
+    expect(wsTicket).toHaveBeenCalledTimes(1);
+  });
+
   it("stops retrying when the page is left", async () => {
     const { result, unmount } = start();
     await settle();
@@ -205,10 +214,11 @@ describe("the connection pill", () => {
     return <span data-testid="status">{session.status}</span>;
   }
   function Sidebar() {
-    return <ConnectionPill state={useConnectionState()} />;
+    const state = useConnectionState();
+    return state ? <ConnectionPill state={state} /> : null;
   }
 
-  it("follows the socket: connecting, connected, reconnecting, disconnected, and back to connecting when the page unmounts", async () => {
+  it("follows the socket: connecting, connected, reconnecting, disconnected, and gone when the page unmounts", async () => {
     const view = render(
       <ConnectionProvider>
         <Sidebar />
@@ -231,7 +241,7 @@ describe("the connection pill", () => {
         <Sidebar />
       </ConnectionProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Connecting...");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("maps every session status to a pill state", () => {

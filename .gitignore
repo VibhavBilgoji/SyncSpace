@@ -11,6 +11,9 @@ next-env.d.ts
 # Env
 .env
 .env.local
+.env.*.local
+# Local expo stack (scripts/expo-local.ps1): signing keys and logs
+.expo/
 
 # Generated
 apps/web/src/wasm/pkg/
