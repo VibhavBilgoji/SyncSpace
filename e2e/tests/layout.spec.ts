@@ -48,15 +48,16 @@ for (const width of [960, 1366]) {
     }
     await noSidewaysScroll(page);
 
+    // On to the documents list; in the narrow window the sidebar is a drawer.
+    if (width < 1100) await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("link", { name: "All documents" }).click();
+    await expect(page).toHaveURL(`/w/${slug}/docs`);
+    await expect(page.getByRole("heading", { level: 1, name: "Documents" })).toBeVisible();
     if (width < 1100) {
-      // The sidebar is a drawer here.
-      await page.getByRole("button", { name: "Open navigation" }).click();
-      await page.getByRole("link", { name: "All documents" }).click();
-      await expect(page).toHaveURL(`/w/${slug}/docs`);
       await expect(page.getByRole("navigation", { name: "Workspace" })).toHaveCount(0);
     }
     // No socket on the documents list, so no connection pill.
-    await expect(page.getByText(/Connected \(WebSocket\)|Connecting\.\.\./)).toHaveCount(0);
+    await expect(page.getByText(/Connected \(WebSocket\)|Connecting\.\.\.|^Live$/)).toHaveCount(0);
     await owner.context.close();
   });
 }
