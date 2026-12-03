@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { ConnectionProvider } from "@/lib/connection";
 import { HeaderSlotProvider } from "@/lib/headerSlot";
 import { RequireAuth } from "@/lib/session";
+import { useNarrow } from "@/lib/useNarrow";
 import type { WorkspaceSummary } from "@/types/generated";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
@@ -27,6 +28,23 @@ type State =
   | { status: "error" }
   | { status: "missing" }
   | { status: "ready"; workspace: WorkspaceSummary };
+
+/** Sidebar and header around the page; in a narrow window the sidebar is a drawer. */
+function Frame({ children, title }: { children: ReactNode; title?: string }) {
+  const narrow = useNarrow();
+  const [navOpen, setNavOpen] = useState(false);
+  const closeNav = useCallback(() => setNavOpen(false), []);
+  return (
+    <div className="flex min-h-screen">
+      {!narrow && <AppSidebar />}
+      {narrow && navOpen && <AppSidebar drawer onClose={closeNav} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppHeader section={title} onOpenNav={narrow ? () => setNavOpen(true) : undefined} />
+        <div className={narrow ? "flex-1 p-4" : "flex-1 p-8"}>{children}</div>
+      </div>
+    </div>
+  );
+}
 
 /** Auth guard, workspace lookup by slug, sidebar and header around the page content. */
 export function WorkspaceShell({ children, title }: { children: ReactNode; title?: string }) {
@@ -107,13 +125,7 @@ function ShellInner({ children, title }: { children: ReactNode; title?: string }
     <WorkspaceContext.Provider value={state.workspace}>
       <ConnectionProvider>
         <HeaderSlotProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <AppHeader section={title} />
-              <div className="flex-1 p-8">{children}</div>
-            </div>
-          </div>
+          <Frame title={title}>{children}</Frame>
         </HeaderSlotProvider>
       </ConnectionProvider>
     </WorkspaceContext.Provider>

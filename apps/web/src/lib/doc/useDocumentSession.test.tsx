@@ -205,10 +205,11 @@ describe("the connection pill", () => {
     return <span data-testid="status">{session.status}</span>;
   }
   function Sidebar() {
-    return <ConnectionPill state={useConnectionState()} />;
+    const state = useConnectionState();
+    return state ? <ConnectionPill state={state} /> : null;
   }
 
-  it("follows the socket: connecting, connected, reconnecting, disconnected, and back to connecting when the page unmounts", async () => {
+  it("follows the socket: connecting, connected, reconnecting, disconnected, and gone when the page unmounts", async () => {
     const view = render(
       <ConnectionProvider>
         <Sidebar />
@@ -231,7 +232,7 @@ describe("the connection pill", () => {
         <Sidebar />
       </ConnectionProvider>,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Connecting...");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("maps every session status to a pill state", () => {

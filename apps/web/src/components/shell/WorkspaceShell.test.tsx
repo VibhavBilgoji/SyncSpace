@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api } from "@/lib/api";
 import { ada, renderWithSession, workspaceSummary } from "@/test/render";
 import { ConnectionPill } from "./ConnectionPill";
@@ -46,7 +46,55 @@ describe("WorkspaceShell", () => {
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
   });
 
+  it("shows no GitHub section when the server has no GitHub sign-in", async () => {
+    vi.spyOn(api.auth, "providers").mockResolvedValue({ github: false });
+    open();
+    expect(await screen.findByText("page content")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Repositories" })).not.toBeInTheDocument();
+  });
+
+  it("shows the caller's role in the header, and says a viewer is read-only", async () => {
+    const view = open("EDITOR");
+    expect(await screen.findByTitle("Your role in this workspace")).toHaveTextContent("Editor");
+    view.unmount();
+    open("VIEWER");
+    expect(await screen.findByTitle("Your role in this workspace")).toHaveTextContent(
+      "Viewer · read-only",
+    );
+  });
+
+  it("shows no connection pill on a page without a socket", async () => {
+    open();
+    expect(await screen.findByText("page content")).toBeInTheDocument();
+    expect(screen.queryByText(/Connect(ed|ing)/)).not.toBeInTheDocument();
+  });
+
+  describe("in a narrow window", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", () => ({
+        matches: true,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("hides the sidebar behind a button, and opens and closes it as a drawer", async () => {
+      open();
+      const button = await screen.findByRole("button", { name: "Open navigation" });
+      expect(screen.queryByRole("navigation", { name: "Workspace" })).not.toBeInTheDocument();
+      fireEvent.click(button);
+      expect(screen.getByRole("navigation", { name: "Workspace" })).toBeInTheDocument();
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(screen.queryByRole("navigation", { name: "Workspace" })).not.toBeInTheDocument();
+      fireEvent.click(button);
+      fireEvent.click(screen.getByRole("link", { name: "All boards" }));
+      expect(screen.queryByRole("navigation", { name: "Workspace" })).not.toBeInTheDocument();
+    });
+  });
+
   it("links Repositories for every role", async () => {
+    vi.spyOn(api.auth, "providers").mockResolvedValue({ github: true });
     for (const role of ["ADMIN", "EDITOR", "VIEWER"] as const) {
       const view = open(role);
       expect(await screen.findByRole("link", { name: "Repositories" })).toHaveAttribute(

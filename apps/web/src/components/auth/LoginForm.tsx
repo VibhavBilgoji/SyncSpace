@@ -6,18 +6,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { WakeNotice, useSlowSince } from "@/components/wake/WakeNotice";
 import { api, isApiError } from "@/lib/api";
+import { WAKE_ATTEMPTS, WAKE_WAIT_MS, isServerNotAnswering } from "@/lib/api/http";
 import { useSession } from "@/lib/session";
 import { AuthCard } from "./AuthCard";
 import { GithubButton } from "./GithubButton";
 
-/**
- * The free API host sleeps when idle and takes up to a minute to wake: the first request then
- * ends in a network error or a 502, 503 or 504 from the proxy, and that request is what wakes the
- * server. Signing in is safe to repeat, so the form tries again by itself and says why.
- */
-export const WAKE_ATTEMPTS = 8;
-export const WAKE_WAIT_MS = 6000;
+export { WAKE_ATTEMPTS, WAKE_WAIT_MS };
 
 /** What each `?github_error=` code from the GitHub callback means for the person. */
 export const GITHUB_ERRORS: Record<string, string> = {
@@ -29,16 +25,6 @@ export const GITHUB_ERRORS: Record<string, string> = {
   conflict: "This GitHub account, or the SyncSpace account, is already linked to another one.",
 };
 
-function serverNotAnswering(error: unknown): boolean {
-  return (
-    isApiError(error) &&
-    (error.code === "NETWORK" ||
-      error.status === 502 ||
-      error.status === 503 ||
-      error.status === 504)
-  );
-}
-
 export function LoginForm() {
   const router = useRouter();
   const githubError = useSearchParams().get("github_error");
@@ -47,7 +33,8 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [waking, setWaking] = useState(false);
+  const [waking, setWaking] = useState<number | null>(null);
+  const slow = useSlowSince();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -63,6 +50,7 @@ export function LoginForm() {
     if (!valid || loading) return;
     setLoading(true);
     setError(null);
+    const started = Date.now();
     for (let attempt = 1; ; attempt += 1) {
       try {
         const user = await api.auth.login({ email: email.trim(), password });
@@ -71,19 +59,19 @@ export function LoginForm() {
         return;
       } catch (e) {
         if (!mounted.current) return;
-        if (serverNotAnswering(e) && attempt < WAKE_ATTEMPTS) {
-          setWaking(true);
+        if (isServerNotAnswering(e) && attempt < WAKE_ATTEMPTS) {
+          setWaking(started);
           await new Promise((resolve) => setTimeout(resolve, WAKE_WAIT_MS));
           if (!mounted.current) return;
           continue;
         }
-        setWaking(false);
+        setWaking(null);
         setError(
           isApiError(e) && e.status === 401
             ? "Invalid email or password."
             : isApiError(e) && e.status === 429
               ? "Too many attempts. Try again in a moment."
-              : serverNotAnswering(e)
+              : isServerNotAnswering(e)
                 ? "Could not sign in. The server did not answer; it may still be waking up. Wait a minute and try again."
                 : "Could not sign in. Check your connection and try again.",
         );
@@ -127,11 +115,8 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {waking && !error && (
-          <Banner tone="info" title="Waking up the server">
-            The free hosting sleeps when idle. This can take up to a minute; sign-in continues by
-            itself.
-          </Banner>
+        {loading && !error && (waking ?? slow) !== null && (
+          <WakeNotice since={(waking ?? slow) as number} />
         )}
         {error && (
           <Banner tone="danger" title="Sign-in failed">

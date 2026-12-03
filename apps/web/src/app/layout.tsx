@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/Toast";
+import { GlobalWakeNotice } from "@/components/wake/WakeNotice";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
 
@@ -18,6 +20,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-canvas font-sans text-ui-base text-text antialiased">
         <ToastProvider>
           <SessionProvider>{children}</SessionProvider>
+          <Suspense>
+            <GlobalWakeNotice />
+          </Suspense>
         </ToastProvider>
       </body>
     </html>

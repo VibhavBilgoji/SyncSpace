@@ -141,7 +141,7 @@ export function VersionHistoryPanel({
   return (
     <aside
       aria-label="Version History"
-      className="flex w-[360px] shrink-0 flex-col gap-4 border-l border-border pl-6"
+      className="flex w-[360px] shrink-0 flex-col gap-4 border-l border-border pl-6 max-[1099px]:w-[300px] max-[1099px]:pl-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-heading-md">Version History</h2>

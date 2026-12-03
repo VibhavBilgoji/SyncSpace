@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { api } from "@/lib/api";
+import { useGithubAvailable } from "@/lib/githubAvailable";
 import type { WorkspaceSummary } from "@/types/generated";
 
 interface Item {
@@ -17,13 +18,15 @@ interface Item {
 }
 
 /** The fixed entries of the WORKSPACE group (`docs/UI_SPEC.md`, screen 17). */
-function workspaceItems(workspace: WorkspaceSummary): Item[] {
+function workspaceItems(workspace: WorkspaceSummary, github: boolean): Item[] {
   const base = `/w/${workspace.slug}`;
   const items: Item[] = [
     { id: "w-docs", group: "WORKSPACE", label: "All documents", href: `${base}/docs` },
     { id: "w-boards", group: "WORKSPACE", label: "All boards", href: `${base}/boards` },
-    { id: "w-repos", group: "WORKSPACE", label: "Repositories", href: `${base}/repos` },
   ];
+  if (github) {
+    items.push({ id: "w-repos", group: "WORKSPACE", label: "Repositories", href: `${base}/repos` });
+  }
   if (workspace.role === "ADMIN") {
     items.push({
       id: "w-audit",
@@ -66,6 +69,7 @@ export function CommandPalette({
 
 function PaletteBody({ onClose, workspace }: { onClose: () => void; workspace: WorkspaceSummary }) {
   const router = useRouter();
+  const github = useGithubAvailable();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -101,14 +105,14 @@ function PaletteBody({ onClose, workspace }: { onClose: () => void; workspace: W
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const all = [...loaded, ...workspaceItems(workspace)];
+    const all = [...loaded, ...workspaceItems(workspace, github)];
     const matching = all.filter((item) => item.label.toLowerCase().includes(needle));
     // DOCUMENTS first, then WORKSPACE, each in its own order.
     return [
       ...matching.filter((i) => i.group === "DOCUMENTS"),
       ...matching.filter((i) => i.group === "WORKSPACE"),
     ];
-  }, [loaded, query, workspace]);
+  }, [loaded, query, workspace, github]);
 
   const current = Math.min(active, Math.max(results.length - 1, 0));
 

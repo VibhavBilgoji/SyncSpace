@@ -76,6 +76,22 @@ export function BlockRow({
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [block.content, block.type]);
 
+  // The text wraps differently when the column changes width (the history panel, a narrower
+  // window): grow the block again, or the end of its text would be cut off.
+  useLayoutEffect(() => {
+    const textarea = ref.current;
+    if (!textarea || typeof ResizeObserver === "undefined") return;
+    let width = textarea.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (textarea.clientWidth === width) return;
+      width = textarea.clientWidth;
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    });
+    observer.observe(textarea);
+    return () => observer.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
     if (focusRequested) {
       ref.current?.focus();

@@ -177,7 +177,7 @@ export function BoardPage() {
     return (
       <div aria-busy="true" aria-label="Loading board" className="flex gap-4">
         {COLUMNS.map((c) => (
-          <div key={c.status} className="h-64 w-64 animate-pulse rounded-card bg-surface" />
+          <div key={c.status} className="h-64 flex-1 animate-pulse rounded-card bg-surface" />
         ))}
       </div>
     );
@@ -209,7 +209,7 @@ export function BoardPage() {
   const draggedTask = tasks.find((t) => t.id === dragging) ?? null;
   const assigneesOf = (task: Task) => task.assignee_ids.flatMap((id) => names.get(id) ?? []);
   const columns = (
-    <div className="flex gap-4 overflow-x-auto pb-4">
+    <div className="flex gap-3 overflow-x-auto pb-4">
       {COLUMNS.map((column) => {
         const inColumn = tasks.filter((t) => t.status === column.status);
         const body = (
@@ -258,7 +258,8 @@ export function BoardPage() {
           <section
             key={column.status}
             aria-label={column.label}
-            className="flex w-64 shrink-0 flex-col gap-3"
+            // Five columns share the width; they scroll only below 160 px each.
+            className="flex min-w-40 flex-1 basis-0 flex-col gap-3"
           >
             <header className="flex items-center gap-2">
               <span aria-hidden="true" className={`size-2 rounded-full ${column.dot}`} />
