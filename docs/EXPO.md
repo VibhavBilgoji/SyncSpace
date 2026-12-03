@@ -32,7 +32,7 @@ The password is `DEMO_PASSWORD` in the gitignored `.env.production.local`. Do no
 *Point at:* the other person's coloured cursor and name, and the avatars. *Say:* "Both browsers edit a CRDT, the same Rust code compiled to WebAssembly. Two people typing at once both keep their text."
 
 **1:00. Snapshot and derived blocks, throttled writes.** Point at `Revision: rev_N · Saved to MongoDB · Active Sockets: 2`.
-*Say:* "The source of truth is the binary CRDT snapshot in the document. The `blocks` array beside it is derived from the snapshot at every write, for previews and queries, and nothing edits it directly. We do not write per keystroke: the server holds the open document in memory and writes at most every few seconds, and when the last person leaves. Hundreds of edits become one write, and the revision counts writes."
+(A freshly seeded document shows `rev_0` until its first save; type something and it counts up.) *Say:* "The source of truth is the binary CRDT snapshot in the document. The `blocks` array beside it is derived from the snapshot at every write, for previews and queries, and nothing edits it directly. We do not write per keystroke: the server holds the open document in memory and writes at most every few seconds, and when the last person leaves. Hundreds of edits become one write, and the revision counts writes."
 
 **1:30. Versions.** In **A**: **Version History**, **Create Named Version**, name it `Expo`, **Save version**. Change some text. **Restore** on the `Expo` card, **Confirm & Restore**.
 *Point at:* both windows change together; a new RESTORE card. *Say:* "Versions are a separate collection of compressed snapshots, numbered by an atomic counter on the document. A restore first saves what it replaces, so it can be undone."
@@ -49,7 +49,7 @@ The password is `DEMO_PASSWORD` in the gitignored `.env.production.local`. Do no
 
 | What you see | What to do |
 |---|---|
-| "Waking up the server, this takes up to a minute…" | Wait: it continues by itself. Keep `-KeepLiveAwake` running. |
+| "Waking up the server, this takes up to a minute…" | Wait: it continues by itself (a very cold start has taken over 80 seconds). Warm it 15 minutes ahead and keep `-KeepLiveAwake` running. |
 | "Reconnecting..." | Wait a few seconds; then F5. Edits made meanwhile are kept and merge. |
 | Both windows show the same user | B is not InPrivate. |
 | No internet | Switch to the offline stack below. |
