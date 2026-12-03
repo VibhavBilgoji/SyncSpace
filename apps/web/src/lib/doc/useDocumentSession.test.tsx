@@ -187,6 +187,15 @@ describe("the document socket", () => {
     expect(FakeSocket.instances).toHaveLength(1);
   });
 
+  it("gives up when the ticket says there is no such document", async () => {
+    wsTicket.mockReset();
+    wsTicket.mockRejectedValue(new ApiError(404, "NOT_FOUND", "not found"));
+    const { result } = start();
+    await settle(60_000);
+    expect(result.current.status).toBe("gone");
+    expect(wsTicket).toHaveBeenCalledTimes(1);
+  });
+
   it("stops retrying when the page is left", async () => {
     const { result, unmount } = start();
     await settle();

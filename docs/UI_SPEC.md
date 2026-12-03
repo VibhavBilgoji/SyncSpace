@@ -60,6 +60,14 @@ Inter for the UI, JetBrains Mono for code, revision labels, ids and the audit JS
 
 Nested documents in the sidebar are a design reference only: render a flat list.
 
+**Narrow windows (below 1100 px, two windows side by side).** The sidebar becomes a drawer opened by a button in the header (closed by the backdrop, Escape or choosing an entry); the header shows the connection state as one word ("Live") and a "Search" button; page padding shrinks. The five board columns share the width and only scroll below 160 px each.
+
+**Header role badge.** Next to the breadcrumb: `Admin`, `Editor` or `Viewer · read-only`.
+
+**Connection pill.** Shown only on pages that hold a socket (documents and boards). **GitHub section.** Shown only when the server has GitHub sign-in set up.
+
+**Waking up.** Any request waiting more than 4 s (or being retried) shows "Waking up the server, this takes up to a minute…" with the seconds waited and a progress bar: inside the sign-in form, over the page everywhere else. Reads are retried; nothing that writes is repeated.
+
 ## 4. Routes and frames
 
 | Route | Frames | Notes |

@@ -48,6 +48,29 @@ describe("DocumentEditor", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows the stored revision until the server reports a snapshot", () => {
+    const view = render(
+      <DocumentEditor
+        title="Notes"
+        icon="📝"
+        role="VIEWER"
+        session={fakeSession({ saved: null })}
+        storedRevision={57}
+      />,
+    );
+    expect(screen.getByText(/Revision: rev_57 ·/)).toBeInTheDocument();
+    view.rerender(
+      <DocumentEditor
+        title="Notes"
+        icon="📝"
+        role="VIEWER"
+        session={fakeSession({ saved: { revision: 58, savedAt: "2026-11-17T10:00:00Z" } })}
+        storedRevision={57}
+      />,
+    );
+    expect(screen.getByText(/Revision: rev_58 ·/)).toBeInTheDocument();
+  });
+
   it("says Waiting to sync and shows the reconnect banner while offline", () => {
     renderEditor(fakeSession({ status: "reconnecting" }));
     expect(screen.getByText(/Waiting to sync/)).toBeInTheDocument();
