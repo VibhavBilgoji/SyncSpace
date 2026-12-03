@@ -241,7 +241,7 @@ export function VersionHistoryPanel({
       )}
 
       {load.status === "ready" && items.length > 0 && (
-        <p className="text-ui-sm text-text-faint">
+        <p className="text-ui-sm text-text-muted">
           Newest 50 automatic versions retained. Manual and restore versions are kept.
         </p>
       )}

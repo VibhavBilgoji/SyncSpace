@@ -162,7 +162,7 @@ function PaletteBody({ onClose, workspace }: { onClose: () => void; workspace: W
           return (
             <li key={item.id} role="presentation">
               {heading && (
-                <p className="px-2 pt-2 pb-1 text-label uppercase text-text-faint">{heading}</p>
+                <p className="px-2 pt-2 pb-1 text-label uppercase text-text-muted">{heading}</p>
               )}
               <div
                 id={`${listId}-${item.id}`}
@@ -194,7 +194,7 @@ function PaletteBody({ onClose, workspace }: { onClose: () => void; workspace: W
           Documents and boards could not be loaded; pages are still available.
         </p>
       )}
-      <p className="mt-3 border-t border-border pt-2 text-ui-sm text-text-faint">
+      <p className="mt-3 border-t border-border pt-2 text-ui-sm text-text-muted">
         ↑↓ navigate · Enter open · Esc close
       </p>
     </>

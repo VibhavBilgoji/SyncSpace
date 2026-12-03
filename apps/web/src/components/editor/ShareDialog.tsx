@@ -53,7 +53,7 @@ export function ShareDialog({ open, onClose, title, link, workspaceName, memberC
         <p className="text-ui-sm text-text-muted">
           {memberCount} {memberCount === 1 ? "member" : "members"} in {workspaceName}.
         </p>
-        <p className="text-ui-sm text-text-faint">
+        <p className="text-ui-sm text-text-muted">
           Admins and editors can edit. Viewers can read and preview versions.
         </p>
       </div>

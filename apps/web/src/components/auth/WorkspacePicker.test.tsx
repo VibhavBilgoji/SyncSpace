@@ -25,7 +25,7 @@ describe("WorkspacePicker", () => {
     const card = await screen.findByRole("link", { name: /Engineering Team/ });
     expect(card).toHaveAttribute("href", "/w/eng/docs");
     expect(card).toHaveTextContent("ADMIN");
-    expect(card).toHaveTextContent("3 members · 5 documents · 1 boards");
+    expect(card).toHaveTextContent("3 members · 5 documents · 1 board");
     expect(screen.getByRole("link", { name: /Design/ })).toHaveTextContent("VIEWER");
   });
 

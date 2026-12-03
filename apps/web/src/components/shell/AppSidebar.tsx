@@ -13,7 +13,7 @@ import { ConnectionPill } from "./ConnectionPill";
 import { useWorkspace } from "./WorkspaceShell";
 
 function SectionLabel({ children }: { children: string }) {
-  return <h2 className="px-2 pt-4 pb-1 text-micro text-text-faint uppercase">{children}</h2>;
+  return <h2 className="px-2 pt-4 pb-1 text-micro text-text-muted uppercase">{children}</h2>;
 }
 
 /**

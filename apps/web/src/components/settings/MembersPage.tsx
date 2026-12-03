@@ -145,6 +145,7 @@ export function MembersPage() {
                       <div className="w-32">
                         <Select
                           label={`Role of ${member.name}`}
+                          hideLabel
                           value={member.role}
                           options={ROLE_OPTIONS}
                           onChange={(e) =>

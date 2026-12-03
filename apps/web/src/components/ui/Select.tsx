@@ -12,15 +12,25 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   options: SelectOption[];
   hint?: string;
   error?: string;
+  hideLabel?: boolean;
   id?: string;
 }
 
 /** A native select, so keyboard and screen reader behaviour come for free. */
-export function Select({ label, options, hint, error, id, className, ...rest }: SelectProps) {
+export function Select({
+  label,
+  options,
+  hint,
+  error,
+  hideLabel,
+  id,
+  className,
+  ...rest
+}: SelectProps) {
   const generated = useId();
   const selectId = id ?? generated;
   return (
-    <Field id={selectId} label={label} hint={hint} error={error}>
+    <Field id={selectId} label={label} hint={hint} error={error} hideLabel={hideLabel}>
       <select
         id={selectId}
         aria-invalid={error ? true : undefined}

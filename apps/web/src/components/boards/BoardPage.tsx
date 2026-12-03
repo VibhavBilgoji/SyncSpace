@@ -215,7 +215,7 @@ export function BoardPage() {
         const body = (
           <>
             {inColumn.length === 0 ? (
-              <div className="rounded-card border border-dashed border-border px-3 py-6 text-center text-ui-sm text-text-faint">
+              <div className="rounded-card border border-dashed border-border px-3 py-6 text-center text-ui-sm text-text-muted">
                 <p>No tasks</p>
                 {canEdit && (
                   <button

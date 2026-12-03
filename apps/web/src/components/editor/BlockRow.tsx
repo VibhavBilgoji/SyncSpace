@@ -189,7 +189,7 @@ export function BlockRow({
             const id = actions.createBlockAfter(block.block_id, "PARAGRAPH", "");
             if (id) onFocusBlock(id);
           }}
-          className="mt-1 w-5 shrink-0 text-text-faint opacity-0 group-hover:opacity-100 focus:opacity-100"
+          className="mt-1 w-5 shrink-0 text-text-muted opacity-0 group-hover:opacity-100 focus:opacity-100"
         >
           +
         </button>

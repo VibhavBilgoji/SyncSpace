@@ -39,7 +39,7 @@ export function GithubButton({ next }: { next?: string }) {
         </svg>
         Continue with GitHub
       </a>
-      <p aria-hidden="true" className="text-center text-ui-sm text-text-faint">
+      <p aria-hidden="true" className="text-center text-ui-sm text-text-muted">
         or use your email
       </p>
     </>
