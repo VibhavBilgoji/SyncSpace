@@ -58,8 +58,10 @@ export function measureRange(
   mirror.style.visibility = "hidden";
   mirror.style.top = "0";
   mirror.style.left = "-99999px";
-  mirror.style.whiteSpace = "pre-wrap";
-  mirror.style.overflowWrap = "break-word";
+  // A code block does not wrap its lines; every other block wraps like a normal textarea.
+  const wraps = style.whiteSpace !== "pre";
+  mirror.style.whiteSpace = wraps ? "pre-wrap" : "pre";
+  mirror.style.overflowWrap = wraps ? "break-word" : "normal";
   for (const name of COPIED) mirror.style[name] = style[name];
 
   const marker = document.createElement("span");

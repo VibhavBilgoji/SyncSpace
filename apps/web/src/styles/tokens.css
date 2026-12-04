@@ -13,6 +13,17 @@
   --text: #e6e8ef;
   --text-muted: #8a90a2;
   --text-faint: #5b6172;
+
+  /* Code highlighting (UI_SPEC section 1): each at least 4.5:1 on --surface. */
+  --syntax-keyword: #c4b5fd;
+  --syntax-string: #86efac;
+  --syntax-number: #fcd34d;
+  --syntax-comment: #8a90a2;
+  --syntax-function: #93c5fd;
+  --syntax-class: #fda4af;
+  --syntax-builtin: #67e8f9;
+  --syntax-decorator: #f9a8d4;
+  --syntax-punctuation: #c3c8d6;
 }
 
 @theme inline {
@@ -68,4 +79,69 @@
 :focus-visible {
   outline: 2px solid var(--indigo);
   outline-offset: 2px;
+}
+
+/*
+ * Token colours. Colour only: bold or italic would change glyph metrics and move the caret away
+ * from the letters. A later rule wins, so the specific ones come after the general ones.
+ */
+.token.punctuation,
+.token.operator {
+  color: var(--syntax-punctuation);
+}
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--syntax-comment);
+}
+.token.keyword,
+.token.atrule,
+.token.rule,
+.token.important {
+  color: var(--syntax-keyword);
+}
+.token.string,
+.token.char,
+.token.attr-value,
+.token.triple-quoted-string,
+.token.template-string,
+.token.regex {
+  color: var(--syntax-string);
+}
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol,
+.token.unit,
+.token.format-spec {
+  color: var(--syntax-number);
+}
+.token.function,
+.token.method,
+.token.selector {
+  color: var(--syntax-function);
+}
+.token.class-name,
+.token.tag,
+.token.namespace {
+  color: var(--syntax-class);
+}
+.token.builtin,
+.token.property,
+.token.attr-name,
+.token.variable,
+.token.parameter {
+  color: var(--syntax-builtin);
+}
+.token.decorator,
+.token.annotation,
+.token.macro,
+.token.attribute,
+.token.directive {
+  color: var(--syntax-decorator);
+}
+/* Inside an f-string or template string, code is code again. */
+.token.interpolation {
+  color: var(--text);
 }

@@ -25,7 +25,7 @@ The live site, with the seeded demo data (workspace "SyncSpace Expo").
 
 ## Features
 
-- **Live editing of block documents.** Six block types (paragraph, two headings, checklist, code, callout), a slash menu, remote edits that keep your caret, presence avatars, an "Active Sockets" counter and **live cursors and selections** with each person's name, in their avatar colour (viewers are seen too). Edits merge without losing anyone's text, also after a dropped connection (the browser keeps its edits and merges them when it reconnects).
+- **Live editing of block documents.** Six block types (paragraph, two headings, checklist, code, callout), a slash menu, **syntax-highlighted code blocks** (Python, JavaScript, TypeScript, Rust, SQL, JSON, Bash, Java, C, C++, HTML and CSS, with a shared language picker and a Copy button), remote edits that keep your caret, presence avatars, an "Active Sockets" counter and **live cursors and selections** with each person's name, in their avatar colour (viewers are seen too). Edits merge without losing anyone's text, also after a dropped connection (the browser keeps its edits and merges them when it reconnects).
 - **Roles enforced by the server.** Admin, Editor and Viewer. Every REST route and every WebSocket frame checks the caller's role; the UI only hides what would be refused. A role change or a removal closes that person's open sockets at once.
 - **Version history.** Save a named version, preview it read-only, restore it for everybody (live), and undo a restore.
 - **Kanban boards.** Five fixed columns, tasks with priority, tags and assignees, drag and drop with pointer **and keyboard**, arrow buttons and a status dropdown as the fallback, and live updates through a workspace socket.
@@ -115,9 +115,9 @@ cargo run -p server --bin seed -- --workspace "Engineering Team"   # prints a ra
 | Rust: unit, integration (real MongoDB), property tests | `cargo test --workspace` | 484 passed, 0 failed (3 more are ignored fixture generators) |
 | Native and Wasm parity | `wasm-pack test --node crates/sync-crdt` | passing |
 | Rust lint | `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings` | clean |
-| Web unit and component tests | `pnpm --dir apps/web test` | 453 tests in 35 files, all passing |
+| Web unit and component tests | `pnpm --dir apps/web test` | 475 tests in 37 files, all passing |
 | Web lint, format and types | `pnpm --dir apps/web lint && pnpm --dir apps/web typecheck` | clean |
-| End to end (real API and MongoDB, Chromium and Firefox) | `pnpm --dir e2e install && pnpm --dir e2e exec playwright install chromium firefox && pnpm --dir e2e test` | 38 runs in 10 spec files (Chromium and Firefox), all passing |
+| End to end (real API and MongoDB, Chromium and Firefox) | `pnpm --dir e2e install && pnpm --dir e2e exec playwright install chromium firefox && pnpm --dir e2e test` | 40 runs in 11 spec files (Chromium and Firefox), all passing |
 | Coverage gates (blocking in CI) | `cargo llvm-cov -p sync-crdt --fail-under-lines 90` and `cargo llvm-cov -p server --fail-under-lines 75` | both gates pass in CI |
 
 CI (`.github/workflows/ci.yml`) runs all of this on every pull request and on every push to `main`. Every protection added to the code was disabled in turn to check that a test fails (the log of that is in [`docs/PROGRESS.md`](docs/PROGRESS.md)). The strategy is in [`docs/TESTING.md`](docs/TESTING.md).

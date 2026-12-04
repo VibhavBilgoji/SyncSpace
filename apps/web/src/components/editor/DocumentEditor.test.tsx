@@ -99,7 +99,7 @@ describe("DocumentEditor", () => {
       }),
     );
     expect(screen.getByLabelText("heading 1 block")).toHaveValue("Title");
-    expect(screen.getByText("rust")).toBeInTheDocument();
+    expect(screen.getByLabelText("Code language")).toHaveValue("rust");
     expect(screen.getByRole("checkbox", { name: "Done" })).toBeChecked();
     expect(screen.getByLabelText("callout block")).toHaveValue("Careful");
   });

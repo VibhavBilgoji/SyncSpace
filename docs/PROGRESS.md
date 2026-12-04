@@ -1,5 +1,9 @@
 # Progress log
 
+## Code highlighting (Friday 4 December 2026, branch `code-highlighting`, not merged until the user says so)
+
+CODE blocks are highlighted by `properties.language` (ADR-016: transparent textarea over a highlighted copy, `prismjs` 1.30.0 loaded lazily). Header bar with a language dropdown (shared through the CRDT, disabled for viewers and previews) and Copy. No change to `crates/`, the API or the protocol. Tests: grammar mapping and Python tokens, contrast of every syntax colour, component tests (display only, caret, remote edit, focus when a paragraph becomes code, viewer), and a two-window Playwright spec with pixel checks of alignment, sideways scrolling and the remote caret (Chromium and Firefox). Not covered by automation: real IME composition.
+
 ## Expo polish (Thursday 3 December 2026, branch `expo-polish`)
 
 From a screenshot audit at 1920x1080, 1366x768 and 960x1080. Fixed: narrow layout (sidebar drawer, five columns fit, blocks regrow when the column changes width, banner actions wrap); wake-up notice with progress and GET retries; viewer no longer shows `rev_0`; connection pill only where a socket exists; a missing document stops retrying; GitHub entries only when configured; role badge; muted instead of faint text for information; larger cursor names; member role labels hidden visually; "1 board". Server: `documents.last_version_at` is now written with each version (it was always null), with `backfill_last_version_at` (dry run by default) for old documents; seeding twice succeeds and changes nothing.
