@@ -2,9 +2,13 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
+import { applyKey, codeKey } from "@/lib/highlight/codeKeys";
+import { keepCaretVisible } from "@/lib/highlight/keepCaretVisible";
 import { diffText, shiftOffset } from "@/lib/textDiff";
 import type { CursorPosition, RemoteCursor } from "@/lib/doc/useDocumentSession";
 import type { Block, BlockType } from "@/types/generated";
+import { CODE_METRICS, CodeHighlight } from "./CodeHighlight";
+import { CodeHeader } from "./CodeHeader";
 import { RemoteCursors } from "./RemoteCursors";
 import { SlashMenu, filterSlashItems, type SlashItem } from "./SlashMenu";
 
@@ -22,7 +26,8 @@ const textClass: Record<BlockType, string> = {
   PARAGRAPH: "text-body-md",
   HEADING_1: "text-display-xl",
   HEADING_2: "text-heading-lg",
-  CODE: "font-mono text-mono-code bg-surface rounded-control px-3 py-2",
+  // Transparent text over the highlighted copy: the textarea shows the caret and the selection.
+  CODE: `${CODE_METRICS} h-full text-transparent caret-text selection:bg-indigo/40 selection:text-transparent`,
   CHECKLIST: "text-body-md",
   CALLOUT: "text-body-md bg-elevated border-l-4 border-indigo rounded-control px-3 py-2",
 };
@@ -55,6 +60,11 @@ export function BlockRow({
   onCursor,
 }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const isCode = block.type === "CODE";
+  const language = typeof block.properties.language === "string" ? block.properties.language : null;
+  // Escape, then Tab, leaves a code block: Tab must never trap someone using the keyboard.
+  const leaving = useRef(false);
   const shown = useRef(block.content);
   const [menu, setMenu] = useState<{ query: string; active: number } | null>(null);
 
@@ -72,8 +82,14 @@ export function BlockRow({
       }
     }
     shown.current = block.content;
-    textarea.style.height = "auto";
-    textarea.style.height = `${textarea.scrollHeight}px`;
+    if (block.type === "CODE") {
+      // The highlighted copy gives a code block its size; the textarea fills it.
+      textarea.style.height = "";
+      if (scroller.current) keepCaretVisible(textarea, scroller.current);
+    } else {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
   }, [block.content, block.type]);
 
   // The text wraps differently when the column changes width (the history panel, a narrower
@@ -83,7 +99,8 @@ export function BlockRow({
     if (!textarea || typeof ResizeObserver === "undefined") return;
     let width = textarea.clientWidth;
     const observer = new ResizeObserver(() => {
-      if (textarea.clientWidth === width) return;
+      // Code does not wrap, so a new width never changes its height.
+      if (textarea.wrap === "off" || textarea.clientWidth === width) return;
       width = textarea.clientWidth;
       textarea.style.height = "auto";
       textarea.style.height = `${textarea.scrollHeight}px`;
@@ -103,6 +120,7 @@ export function BlockRow({
 
   /** Tells the others where the caret or selection is. The head is the end the user moves. */
   function report(textarea: HTMLTextAreaElement) {
+    if (isCode && scroller.current) keepCaretVisible(textarea, scroller.current);
     const backward = textarea.selectionDirection === "backward";
     onCursor({
       blockId: block.block_id,
@@ -154,6 +172,32 @@ export function BlockRow({
       }
     }
     const textarea = event.currentTarget;
+    if (isCode) {
+      if (event.key === "Escape") {
+        leaving.current = true;
+        return;
+      }
+      const mayLeave = leaving.current;
+      if (event.key !== "Shift") leaving.current = false;
+      const chord = event.ctrlKey || event.metaKey || event.altKey;
+      if (!chord && !event.nativeEvent.isComposing && !(event.key === "Tab" && mayLeave)) {
+        const result = codeKey({
+          key: event.key,
+          shift: event.shiftKey,
+          value: textarea.value,
+          start: textarea.selectionStart,
+          end: textarea.selectionEnd,
+          language,
+        });
+        // Tab stays in the block even when there is nothing left to outdent.
+        if (result || event.key === "Tab") event.preventDefault();
+        if (result) {
+          applyKey(textarea, result, onChange);
+          report(textarea);
+          return;
+        }
+      }
+    }
     if (event.key === "Enter" && !event.shiftKey && block.type !== "CODE") {
       event.preventDefault();
       // Split at the caret: what follows the selection moves to a new block below.
@@ -177,7 +221,6 @@ export function BlockRow({
   }
 
   const checked = block.properties.checked === true;
-  const language = typeof block.properties.language === "string" ? block.properties.language : null;
 
   return (
     <div className="group relative flex items-start gap-2" data-block-id={block.block_id}>
@@ -205,40 +248,69 @@ export function BlockRow({
             className="absolute top-2 left-0"
           />
         )}
-        {block.type === "CODE" && (
-          <span className="mb-1 block text-micro text-text-muted uppercase">
-            {language ?? "text"}
-          </span>
+        {isCode && (
+          <CodeHeader
+            language={language}
+            content={block.content}
+            readOnly={readOnly}
+            onLanguage={(next) => actions.setProps(block.block_id, { language: next })}
+          />
         )}
-        <textarea
-          ref={ref}
-          rows={1}
-          defaultValue={block.content}
-          readOnly={readOnly}
-          aria-label={`${block.type.toLowerCase().replace("_", " ")} block`}
-          placeholder={readOnly ? undefined : "Type / for commands"}
-          onChange={(event) => {
-            onChange(event.target.value);
-            report(event.target);
-          }}
-          onKeyDown={onKeyDown}
-          onKeyUp={(event) => report(event.currentTarget)}
-          onSelect={(event) => report(event.currentTarget)}
-          onFocus={(event) => report(event.currentTarget)}
-          onClick={(event) => report(event.currentTarget)}
-          onBlur={() => {
-            setMenu(null);
-            onCursor(null);
-          }}
-          spellCheck={block.type !== "CODE"}
-          className={cn(
-            "block w-full resize-none overflow-hidden bg-transparent text-text outline-none placeholder:text-text-faint",
-            textClass[block.type],
-            block.type === "CHECKLIST" && "pl-6",
-            block.type === "CHECKLIST" && checked && "text-text-muted line-through",
-          )}
-        />
-        <RemoteCursors textarea={ref} content={block.content} type={block.type} cursors={cursors} />
+        {/* The same elements for every type, so changing the type keeps the focus. For code, the
+            outer box scrolls long lines and the inner grid lays the textarea over its copy. */}
+        <div
+          ref={scroller}
+          data-code-scroll={isCode ? "" : undefined}
+          className={
+            isCode
+              ? "overflow-x-auto rounded-b-card border border-t-0 border-border bg-surface"
+              : "contents"
+          }
+        >
+          <div className={isCode ? "relative grid w-max min-w-full pt-3" : "contents"}>
+            {isCode && <CodeHighlight code={block.content} language={language} />}
+            <textarea
+              ref={ref}
+              rows={1}
+              defaultValue={block.content}
+              readOnly={readOnly}
+              aria-label={`${block.type.toLowerCase().replace("_", " ")} block`}
+              placeholder={readOnly ? undefined : "Type / for commands"}
+              onChange={(event) => {
+                onChange(event.target.value);
+                report(event.target);
+              }}
+              onKeyDown={onKeyDown}
+              onKeyUp={(event) => report(event.currentTarget)}
+              onSelect={(event) => report(event.currentTarget)}
+              onFocus={(event) => report(event.currentTarget)}
+              onClick={(event) => report(event.currentTarget)}
+              title={
+                isCode && !readOnly ? "Tab indents. Press Escape, then Tab, to leave." : undefined
+              }
+              onBlur={() => {
+                leaving.current = false;
+                setMenu(null);
+                onCursor(null);
+              }}
+              spellCheck={!isCode}
+              wrap={isCode ? "off" : "soft"}
+              className={cn(
+                "block w-full resize-none overflow-hidden bg-transparent text-text outline-none placeholder:text-text-faint",
+                textClass[block.type],
+                isCode && "z-10",
+                block.type === "CHECKLIST" && "pl-6",
+                block.type === "CHECKLIST" && checked && "text-text-muted line-through",
+              )}
+            />
+            <RemoteCursors
+              textarea={ref}
+              content={block.content}
+              type={block.type}
+              cursors={cursors}
+            />
+          </div>
+        </div>
         {menu && !readOnly && <SlashMenu items={items} active={menu.active} onPick={pick} />}
       </div>
     </div>

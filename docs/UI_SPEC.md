@@ -35,6 +35,8 @@ Define these as CSS variables in `apps/web/src/styles/tokens.css` and map them i
 
 Priority badge colours: URGENT danger, HIGH warning, MEDIUM indigo, LOW text-muted. Version badges: MANUAL indigo, RESTORE violet `#A855F7` on a dark violet tint, AUTOMATIC muted. Audit action pills: one tint per action (see frame 39).
 
+**Syntax tokens** (code blocks only, text on `--surface`, each at least 4.5:1; colour only, never bold or italic): `--syntax-keyword` `#C4B5FD`, `--syntax-string` `#86EFAC`, `--syntax-number` `#FCD34D` (numbers, booleans, constants), `--syntax-comment` `#8A90A2`, `--syntax-function` `#93C5FD`, `--syntax-class` `#FDA4AF` (class names, HTML tags), `--syntax-builtin` `#67E8F9` (builtins, properties, attributes), `--syntax-decorator` `#F9A8D4`, `--syntax-punctuation` `#C3C8D6` (punctuation and operators).
+
 Radius: 6 px controls, 8 px cards, 10 px dialogs. Spacing: 4 px grid. Focus: 2 px indigo ring, offset 2 px.
 
 ## 2. Typography
@@ -100,7 +102,7 @@ Nested documents in the sidebar are a design reference only: render a flat list.
 - **09 Collaborative document.** Document icon, title (display-xl), metadata line in mono: `Revision: rev_42 · Saved to MongoDB · 5s interval · Active Sockets: 3`. "Saved to MongoDB" turns to "Waiting to sync" (warning) while offline. Blocks render in a 680 px column. Remote cursors show a coloured caret with a name tag; remote selection is highlighted in the user's colour.
 - **10 Slash command menu.** Typing `/` at the start of an empty block opens a filterable menu: Heading 1, Heading 2, Paragraph, Code, Checklist, Callout, with arrow keys, Enter to select, Esc to close.
 - **11 Block hover and focus.** Hover shows `+` (insert block below) and a drag handle (`⋮⋮`) to the left; focus shows a caret and a faint left marker. States per the "Block canvas item" component: Idle, Hover, Focused, RemoteEdit.
-- **Block types.** CODE has a language label (RUST) and a copy button; CHECKLIST has a checkbox and strikes through checked items; CALLOUT has an indigo left border on `--elevated`.
+- **Block types.** CODE has a header bar with a language dropdown (Python first, then Bash, C, C++, CSS, HTML, Java, JavaScript, JSON, Plain text, Rust, SQL, TypeScript; disabled for viewers and previews) and a Copy button, and syntax highlighting by that language. Code does not wrap: long lines scroll sideways inside the block; tabs are 4 wide; no ligatures. An unknown stored language is shown as its own option and left as it is. Editor keys, as in VS Code: Tab indents 4 spaces (every selected line), Shift+Tab outdents, Enter keeps the indentation (one level more after an opening bracket, or after a colon in Python), Backspace in the indentation removes one level; Escape then Tab leaves the block. Other blocks: CHECKLIST has a checkbox and strikes through checked items; CALLOUT has an indigo left border on `--elevated`.
 - **12 Viewer document.** Banner: "VIEWER · Read-only access. You can follow edits and preview saved versions." No `+`, no handles, inputs read-only, sidebar hides create actions.
 - **13 Reconnecting.** Warning banner "Reconnecting... Your edits are kept in this tab and will merge when connected." Connection pill turns warning.
 - **14 Role demotion.** Toast (danger) "Your role was changed to VIEWER. Write capabilities have been revoked." and the page switches to the viewer state without reload.
