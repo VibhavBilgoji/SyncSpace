@@ -115,7 +115,7 @@ cargo run -p server --bin seed -- --workspace "Engineering Team"   # prints a ra
 | Rust: unit, integration (real MongoDB), property tests | `cargo test --workspace` | 484 passed, 0 failed (3 more are ignored fixture generators) |
 | Native and Wasm parity | `wasm-pack test --node crates/sync-crdt` | passing |
 | Rust lint | `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings` | clean |
-| Web unit and component tests | `pnpm --dir apps/web test` | 475 tests in 37 files, all passing |
+| Web unit and component tests | `pnpm --dir apps/web test` | 494 tests in 38 files, all passing |
 | Web lint, format and types | `pnpm --dir apps/web lint && pnpm --dir apps/web typecheck` | clean |
 | End to end (real API and MongoDB, Chromium and Firefox) | `pnpm --dir e2e install && pnpm --dir e2e exec playwright install chromium firefox && pnpm --dir e2e test` | 40 runs in 11 spec files (Chromium and Firefox), all passing |
 | Coverage gates (blocking in CI) | `cargo llvm-cov -p sync-crdt --fail-under-lines 90` and `cargo llvm-cov -p server --fail-under-lines 75` | both gates pass in CI |

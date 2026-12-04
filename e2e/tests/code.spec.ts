@@ -60,7 +60,7 @@ test("two people write highlighted code together, and a viewer only reads it", a
   await box(a).click();
   await box(a).pressSequentially("def greet(name):");
   await box(a).press("Enter");
-  await box(a).pressSequentially('    return f"hi {name}"  # wave');
+  await box(a).pressSequentially('return f"hi {name}"  # wave');
 
   const code = 'def greet(name):\n    return f"hi {name}"  # wave';
   await expect(box(a)).toHaveValue(code);
@@ -86,6 +86,35 @@ test("two people write highlighted code together, and a viewer only reads it", a
   expect(await box(a).evaluate((e: HTMLTextAreaElement) => e.selectionStart)).toBe(6);
   await box(a).press("Control+z");
   await expect(box(a)).toBeFocused();
+
+  // Editor keys, as in VS Code, in a real browser; the others get the same text.
+  const keys = "if ready:\n    go()";
+  await box(a).fill("");
+  await box(a).click();
+  await box(a).pressSequentially("if ready:");
+  await box(a).press("Enter");
+  await box(a).pressSequentially("go()");
+  await expect(box(a)).toHaveValue(keys);
+  await box(a).press("Control+a");
+  await box(a).press("Tab");
+  await expect(box(a)).toHaveValue("    if ready:\n        go()");
+  await expect(box(a)).toBeFocused();
+  await expect(box(b)).toHaveValue("    if ready:\n        go()");
+  await box(a).press("Shift+Tab");
+  await expect(box(a)).toHaveValue(keys);
+  await box(a).press("Control+End");
+  await box(a).press("Tab");
+  await expect(box(a)).toHaveValue(`${keys}    `);
+  // The browser's own undo knows about it.
+  await box(a).press("Control+z");
+  await expect(box(a)).toHaveValue(keys);
+  await expect(box(b)).toHaveValue(keys);
+  // Escape, then Tab, leaves the block: the keyboard is never trapped.
+  await box(a).press("Escape");
+  await box(a).press("Tab");
+  await expect(box(a)).not.toBeFocused();
+  await expect(box(a)).toHaveValue(keys);
+  await box(a).click();
 
   // The language changes for everyone.
   await picker(a).selectOption("sql");

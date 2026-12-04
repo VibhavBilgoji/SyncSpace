@@ -191,6 +191,70 @@ describe("a code block", () => {
     expect(s.insertText).not.toHaveBeenCalled();
   });
 
+  describe("editor keys", () => {
+    const one = (content: string) => session({ blocks: [block({ content })] });
+
+    it("indents with Tab instead of leaving the block, as one small insert", () => {
+      const s = one("x = 1");
+      render(editor(s));
+      box().focus();
+      box().setSelectionRange(0, 0);
+      expect(fireEvent.keyDown(box(), { key: "Tab" })).toBe(false);
+      expect(s.insertText).toHaveBeenCalledExactlyOnceWith("code00000001", 0, "    ");
+      expect(box()).toHaveValue("    x = 1");
+      expect(box().selectionStart).toBe(4);
+    });
+
+    it("outdents with Shift+Tab, and keeps the focus when there is nothing to outdent", () => {
+      const s = one("    x");
+      render(editor(s));
+      box().focus();
+      box().setSelectionRange(5, 5);
+      fireEvent.keyDown(box(), { key: "Tab", shiftKey: true });
+      expect(s.deleteText).toHaveBeenCalledExactlyOnceWith("code00000001", 0, 4);
+      expect(fireEvent.keyDown(box(), { key: "Tab", shiftKey: true })).toBe(false);
+      expect(s.deleteText).toHaveBeenCalledTimes(1);
+    });
+
+    it("indents the new line after a Python colon", () => {
+      const s = one("def f():");
+      render(editor(s));
+      box().focus();
+      box().setSelectionRange(8, 8);
+      fireEvent.keyDown(box(), { key: "Enter" });
+      expect(s.insertText).toHaveBeenCalledExactlyOnceWith("code00000001", 8, "\n    ");
+      expect(s.createBlockAfter).not.toHaveBeenCalled();
+    });
+
+    it("lets Escape then Tab leave the block, once", () => {
+      const s = one("x");
+      render(editor(s));
+      box().focus();
+      fireEvent.keyDown(box(), { key: "Escape" });
+      fireEvent.keyDown(box(), { key: "Shift" });
+      expect(fireEvent.keyDown(box(), { key: "Tab", shiftKey: true })).toBe(true); // not taken
+      expect(s.insertText).not.toHaveBeenCalled();
+      expect(fireEvent.keyDown(box(), { key: "Tab" })).toBe(false); // indents again
+    });
+
+    it("leaves Tab alone for viewers", () => {
+      const s = one("x");
+      render(editor(s, "VIEWER"));
+      expect(fireEvent.keyDown(box(), { key: "Tab" })).toBe(true);
+      expect(s.insertText).not.toHaveBeenCalled();
+    });
+
+    it("does not take Ctrl+Tab, or Tab in a paragraph", () => {
+      const s = session({ blocks: [block({ type: "PARAGRAPH", content: "x", properties: {} })] });
+      const view = render(editor(s));
+      expect(fireEvent.keyDown(screen.getByLabelText("paragraph block"), { key: "Tab" })).toBe(
+        true,
+      );
+      view.rerender(editor(one("x")));
+      expect(fireEvent.keyDown(box(), { key: "Tab", ctrlKey: true })).toBe(true);
+    });
+  });
+
   it("adds no code header or highlight layer to other blocks", () => {
     render(editor(session({ blocks: [block({ type: "PARAGRAPH", properties: {} })] })));
     expect(screen.queryByLabelText("Code language")).not.toBeInTheDocument();

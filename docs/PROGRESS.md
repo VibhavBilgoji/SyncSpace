@@ -2,7 +2,7 @@
 
 ## Code highlighting (Friday 4 December 2026, branch `code-highlighting`, not merged until the user says so)
 
-CODE blocks are highlighted by `properties.language` (ADR-016: transparent textarea over a highlighted copy, `prismjs` 1.30.0 loaded lazily). Header bar with a language dropdown (shared through the CRDT, disabled for viewers and previews) and Copy. No change to `crates/`, the API or the protocol. Tests: grammar mapping and Python tokens, contrast of every syntax colour, component tests (display only, caret, remote edit, focus when a paragraph becomes code, viewer), and a two-window Playwright spec with pixel checks of alignment, sideways scrolling and the remote caret (Chromium and Firefox). Not covered by automation: real IME composition.
+CODE blocks are highlighted by `properties.language` (ADR-016: transparent textarea over a highlighted copy, `prismjs` 1.30.0 loaded lazily). Header bar with a language dropdown (shared through the CRDT, disabled for viewers and previews) and Copy. No change to `crates/`, the API or the protocol. Tests: grammar mapping and Python tokens, contrast of every syntax colour, component tests (display only, caret, remote edit, focus when a paragraph becomes code, viewer), and a two-window Playwright spec with pixel checks of alignment, sideways scrolling and the remote caret (Chromium and Firefox). Not covered by automation: real IME composition. Added the same day on request: VS Code-style Tab, Shift+Tab, Enter auto-indent and Backspace in code blocks (Escape then Tab leaves the block, so the keyboard is never trapped).
 
 ## Expo polish (Thursday 3 December 2026, branch `expo-polish`)
 

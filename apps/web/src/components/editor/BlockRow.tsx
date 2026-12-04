@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
+import { applyKey, codeKey } from "@/lib/highlight/codeKeys";
 import { keepCaretVisible } from "@/lib/highlight/keepCaretVisible";
 import { diffText, shiftOffset } from "@/lib/textDiff";
 import type { CursorPosition, RemoteCursor } from "@/lib/doc/useDocumentSession";
@@ -61,6 +62,9 @@ export function BlockRow({
   const ref = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const isCode = block.type === "CODE";
+  const language = typeof block.properties.language === "string" ? block.properties.language : null;
+  // Escape, then Tab, leaves a code block: Tab must never trap someone using the keyboard.
+  const leaving = useRef(false);
   const shown = useRef(block.content);
   const [menu, setMenu] = useState<{ query: string; active: number } | null>(null);
 
@@ -168,6 +172,32 @@ export function BlockRow({
       }
     }
     const textarea = event.currentTarget;
+    if (isCode) {
+      if (event.key === "Escape") {
+        leaving.current = true;
+        return;
+      }
+      const mayLeave = leaving.current;
+      if (event.key !== "Shift") leaving.current = false;
+      const chord = event.ctrlKey || event.metaKey || event.altKey;
+      if (!chord && !event.nativeEvent.isComposing && !(event.key === "Tab" && mayLeave)) {
+        const result = codeKey({
+          key: event.key,
+          shift: event.shiftKey,
+          value: textarea.value,
+          start: textarea.selectionStart,
+          end: textarea.selectionEnd,
+          language,
+        });
+        // Tab stays in the block even when there is nothing left to outdent.
+        if (result || event.key === "Tab") event.preventDefault();
+        if (result) {
+          applyKey(textarea, result, onChange);
+          report(textarea);
+          return;
+        }
+      }
+    }
     if (event.key === "Enter" && !event.shiftKey && block.type !== "CODE") {
       event.preventDefault();
       // Split at the caret: what follows the selection moves to a new block below.
@@ -191,7 +221,6 @@ export function BlockRow({
   }
 
   const checked = block.properties.checked === true;
-  const language = typeof block.properties.language === "string" ? block.properties.language : null;
 
   return (
     <div className="group relative flex items-start gap-2" data-block-id={block.block_id}>
@@ -256,7 +285,11 @@ export function BlockRow({
               onSelect={(event) => report(event.currentTarget)}
               onFocus={(event) => report(event.currentTarget)}
               onClick={(event) => report(event.currentTarget)}
+              title={
+                isCode && !readOnly ? "Tab indents. Press Escape, then Tab, to leave." : undefined
+              }
               onBlur={() => {
+                leaving.current = false;
                 setMenu(null);
                 onCursor(null);
               }}
